@@ -32,7 +32,7 @@ ifeq ($(TARGET),kobo)
   AR := $(CROSS_TC)-gcc-ar
   RANLIB := $(CROSS_TC)-gcc-ranlib
   STRIP := $(CROSS_TC)-strip
-  OPT := -O2 -g0
+  OPT := -O3 -mcpu=cortex-a9 -mfpu=neon -g0
   FBINK_LIB := $(abspath $(FBINK))/Release/libfbink.a
   FRONTEND_DEFS := -DPK_WITH_FBINK -DFBINK_FOR_KOBO -I$(abspath $(FBINK))
   FRONTEND_LIBS := $(FBINK_LIB) -lm -lrt
