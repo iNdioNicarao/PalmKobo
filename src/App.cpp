@@ -330,7 +330,11 @@ void App::pollInput(int timeoutMs, InputBatch& batch, bool& quitNow) {
 }
 
 int App::waitTimeout(uint64_t now) const {
-    uint64_t t = 10;  // keep the emulated clock ticking smoothly
+    // Tight timing (10 ms) while active (pen down/moving, screen changing, or flushes pending),
+    // relaxing to 50 ms when completely idle so the ARM CPU core can enter low-power C-states.
+    const bool active = (target != Target::None) || penMovePending || echoActive ||
+                        !scheduler->idle() || (now - lastScreenActivity < 500);
+    uint64_t t = active ? 10 : 50;
     t = std::min(t, scheduler->msUntilNextAction(now));
     if (penMovePending) {
         const uint64_t since = now - lastPenSent;
@@ -568,6 +572,7 @@ void App::updateLcd(uint64_t now) {
     flushPipelineCounter = dirty ? 0 : flushPipelineCounter + 1;
 
     if (EmHAL::CopyLCDFrame(*frame, forceFullFrame) && frame->hasChanges) {
+        lastScreenActivity = now;
         LcdFrame f;
         f.bpp = frame->bpp;
         f.lineWidth = frame->lineWidth;
@@ -638,6 +643,7 @@ void App::clearEcho(uint64_t now) {
 }
 
 void App::handleTouch(const TouchEvent& ev, uint64_t now) {
+    lastScreenActivity = now;
     switch (ev.type) {
         case TouchEvent::Type::Down:
             if (layout.palm.contains(ev.x, ev.y)) {

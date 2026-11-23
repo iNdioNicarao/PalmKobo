@@ -106,6 +106,7 @@ class App {
     uint32_t flushPipelineCounter{0};
     bool lastPowerOn{false};
     bool forceFullFrame{true};
+    uint64_t lastScreenActivity{0};
 
     // Touch state
     Target target{Target::None};
