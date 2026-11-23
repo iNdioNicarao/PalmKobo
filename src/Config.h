@@ -42,13 +42,13 @@ struct Config {
     std::string waveformFast{"DU"};
     std::string waveformQuality{"GL16"};
     std::string waveformFull{"GC16"};
-    int penIntervalMs{40};
+    int penIntervalMs{50};
     int idleDelayMs{60};
     int maxLatencyMs{250};
-    int fullRefreshEvery{60};
+    int fullRefreshEvery{120};
 
     int penThrottleMs{20};      // min interval between pen-move events sent to the Palm
-    bool graffitiEcho{true};    // draw finger trails in the Graffiti area
+    bool graffitiEcho{false};   // draw finger trails in the Graffiti area
     int installDelayMs{8000};   // wait for Palm OS to boot before installing apps
     int autosaveMinutes{5};     // save during a pause in input, at most this often (0 = off)
     int idleExitMinutes{15};    // save and exit after this long without input (0 = never)
