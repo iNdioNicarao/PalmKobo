@@ -51,7 +51,7 @@ struct Config {
     bool graffitiEcho{false};   // draw finger trails in the Graffiti area
     int installDelayMs{8000};   // wait for Palm OS to boot before installing apps
     int autosaveMinutes{5};     // save during a pause in input, at most this often (0 = off)
-    int idleExitMinutes{15};    // save and exit after this long without input (0 = never)
+    int idleExitMinutes{5};     // save and exit after this long without input (0 = never)
 
     // Host test backend only.
     int hostWidth{1072}, hostHeight{1448};
