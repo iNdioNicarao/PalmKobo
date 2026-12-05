@@ -1,15 +1,20 @@
-# palmkobo
+# palmkobo (Kobo Aura H2O Gen 1 Fork)
 
-I built this with Claude AI because I'm good at coming up with dumb ideas but bad at actual programming. All the usual vibe coding / AI slop warnings definitely apply here.
+This is a fork of [`hdunsany/PalmKobo`](https://github.com/hdunsany/PalmKobo) (`v0.1.0`) modified specifically to work on the **2014 Kobo Aura H2O (1st Gen, N250)** and other Kobos equipped with optical infrared touchscreens (`zForce-ir-touch`), along with battery, CPU, and e-ink optimizations.
 
-Run Palm OS 4.1 (Palm m500) on a Kobo e-reader. palmkobo is a small front end
+- **Pre-built Kobo Release (`h20-gen1`):** [Download `palmkobo-0.1.0-h2o-gen1-kobo.zip`](https://github.com/iNdioNicarao/PalmKobo/releases/tag/h20-gen1)
+- **Upstream Touchscreen Fix PR:** [hdunsany/PalmKobo#1](https://github.com/hdunsany/PalmKobo/pull/1)
+
+*Credits: Original PalmKobo front end by [`hdunsany/PalmKobo`](https://github.com/hdunsany/PalmKobo) (originally built with Claude AI). The Kobo Aura H2O Gen 1 `zForce-ir-touch` input fix, battery optimizations, and `h20-gen1` release packaging in this fork were built using Antigravity CLI / Gemini.*
+
+Run Palm OS 4.1 (Palm m500) on a Kobo e-reader. `palmkobo` is a small front end
 around the CloudpilotEmu emulator core. It swaps CloudpilotEmu's SDL window for
 the Kobo's e-ink screen (through FBInk) and its touchscreen, and it's launched
 from NickelMenu.
 
 ```
 +--------------------------+
-|   Palm LCD  (160x160 x6) |   960 x 960 px on a Clara BW
+|   Palm LCD  (160x160 x6) |   960 x 960 px on Clara BW / Aura H2O
 +--------------------------+
 | Graffiti silkscreen (x6) |   tap the icons, write in the box
 +--------------------------+
@@ -17,13 +22,33 @@ from NickelMenu.
 +--------------------------+
 ```
 
+## Fork Changes (`h20-gen1`)
+
+Compared to upstream `hdunsany/PalmKobo` (`v0.1.0`), this fork includes:
+
+1. **Optical IR Touchscreen (`zForce-ir-touch`) Support** (`src/Input.cpp`, `src/Input.h`) — dynamically tracks `activeSlot` instead of hardcoding `slot == 0` (zForce panels report contacts starting at slot 1), handles finger lift via `ABS_MT_TOUCH_MAJOR == 0` / `BTN_TOUCH == 0` in addition to `ABS_MT_TRACKING_ID == -1`, and falls back to `ABS_X`/`ABS_Y` and screen dimensions when `EVIOCGABS` reports `0..0`. Fixes touch not registering on the 2014 Aura H2O Gen 1 welcome screen.
+2. **Adaptive Idle Polling** (`src/App.cpp`, `src/App.h`) — polls at `10 ms` while active (touch down, screen changing, or flushes pending) and relaxes to `50 ms` after `500 ms` of inactivity, reducing idle timer wakeups by 80% while `epoll` keeps input response instantaneous.
+3. **CPU Max Frequency Cap** (`kobo/palmkobo.sh`) — saves the current governor and `scaling_max_freq` on launch, caps CPU frequency to **504 MHz** while running (plenty of headroom for a 33 MHz Palm m500 while curbing power spikes), and restores original limits automatically on exit.
+4. **E-Ink Power & Refresh Tuning** (`kobo/palmkobo.ini`, `src/Config.h`) — disables `graffiti_echo` by default (`0`) to avoid constant partial `DU` redraws during Graffiti strokes (set `graffiti_echo = 1` in `.adds/palmkobo/palmkobo.ini` to re-enable), increases `full_refresh_every` from `60` to `120`, and adjusts `pen_interval_ms` from `40` to `50` ms.
+5. **Shorter Idle Auto-Exit** (`kobo/palmkobo.ini`, `src/Config.h`) — lowers `idle_exit_minutes` from `15` to `5` minutes (warning after 4 min) because Nickel is paused via `SIGSTOP` while running; exiting sooner lets Nickel resume and enter Linux deep sleep.
+6. **Native ARMv7 Cortex-A8 + NEON `-O3` Build** (`Makefile`) — compiled with `-O3 -g0` using `koxtoolchain`'s native Cortex-A8 + NEON defaults matching the 2014 Kobo Aura H2O Gen 1 (`N250`, Freescale i.MX508).
+
+## Quick Install
+
+1. Install [NickelMenu](https://pgaskin.net/NickelMenu/) on your Kobo if you haven't already.
+2. Download **`palmkobo-0.1.0-h2o-gen1-kobo.zip`** from the [`h20-gen1` release page](https://github.com/iNdioNicarao/PalmKobo/releases/tag/h20-gen1) and extract it.
+3. Connect your Kobo over USB, enable hidden files (`Cmd+Shift+.` on macOS, or **View → Show → Hidden items** on Windows), and copy/merge `KOBO/.adds` into the root of the Kobo drive.
+4. Copy your own legally dumped Palm m500 ROM into `.adds/palmkobo/` as **`m500.rom`** (no ROMs are included).
+5. Eject the Kobo, run **`PalmOS input test`** from NickelMenu first to confirm taps line up under your finger (press the power button to exit), then launch **`PalmOS`**.
+
+See `docs/USER-GUIDE.txt` (bundled as `README.txt` in the release zip) for full usage, Graffiti, Bluetooth keyboard, and virtual SD card instructions.
+
 ## Status
 
-**Version 0.1.0, experimental.** Tested on a Kobo Clara BW with a Palm m500
-ROM. m515 support (colour shown in grays) is included but less tested.
-Working on the Clara BW:
+**Version 0.1.0-h2o-gen1, experimental.** Tested on a **2014 Kobo Aura H2O (1st Gen, N250)** (this fork) and Kobo Clara BW (upstream) with a Palm m500 ROM. m515 support (colour shown in grays) is included but less tested.
+Working:
 - boot and session save/restore;
-- touch and Graffiti;
+- touch (capacitive and `zForce-ir-touch`) and Graffiti;
 - Bluetooth keyboard;
 - SD card import and export;
 - grayscale apps;
@@ -36,8 +61,8 @@ The automated tests run on a desktop:
 - `make test` (pure front-end logic, with sanitizers);
 - `make card-test` (SD card create/import/export, verified with dosfstools fsck).
 
-End users don't need anything in this file. They get `docs/USER-GUIDE.txt` as
-the README of the release package.
+End users don't need anything in the build sections below — install from the
+[release package](https://github.com/iNdioNicarao/PalmKobo/releases/tag/h20-gen1) and see `docs/USER-GUIDE.txt`.
 
 ## What you need
 
