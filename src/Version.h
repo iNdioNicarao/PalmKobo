@@ -4,6 +4,6 @@
 #ifndef PALMKOBO_VERSION_H
 #define PALMKOBO_VERSION_H
 
-#define PALMKOBO_VERSION "0.1.0"
+#define PALMKOBO_VERSION "0.1.0-h2o-gen1"
 
 #endif

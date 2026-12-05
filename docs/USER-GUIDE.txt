@@ -7,7 +7,9 @@ e-ink display, the Palm's hardware buttons along the bottom, Bluetooth
 keyboard support, a virtual SD card you can fill and empty over USB, and
 your Palm's state is kept between sessions.
 
-STATUS: experimental. Developed and tested on a Kobo Clara BW. Other Kobo
+STATUS: experimental. Developed upstream on a Kobo Clara BW; this h20-gen1 fork
+build adds optical IR touchscreen (zForce-ir-touch) support and battery
+optimizations, tested on a 2014 Kobo Aura H2O (1st Gen, N250). Other Kobo
 models that FBInk and NickelMenu support should work, but are untested -
 please report how it goes on yours.
 
@@ -67,9 +69,10 @@ and a row of buttons:
   PWR                   the Palm's power button
   EXIT                  tap twice to save and return to the Kobo
 
-Write Graffiti in the box as you would with a stylus; your finger's trail is
-shown while you write. Tap the silkscreen icons (Home, Menu, Calc, Find)
-as usual.
+Write Graffiti in the box as you would with a stylus (note: graffiti_echo is
+disabled by default in this build to reduce e-ink refreshes and save battery;
+set graffiti_echo = 1 in palmkobo.ini to show your finger's trail). Tap the
+silkscreen icons (Home, Menu, Calc, Find) as usual.
 
 Leaving: tap EXIT twice, or press the Kobo's power button. Your Palm is saved
 and the Kobo's own screen comes back. The next launch continues exactly where
@@ -78,7 +81,7 @@ you left off.
 Autosave: while you use it, the Palm (and SD card) is saved at most every
 5 minutes, during a short pause in your typing or tapping.
 
-Idle exit: after 15 minutes without input, palmkobo saves and returns to the
+Idle exit: after 5 minutes without input, palmkobo saves and returns to the
 Kobo so it can sleep. A warning appears a minute before - tap the screen or
 press a key to stay.
 

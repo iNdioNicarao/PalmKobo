@@ -22,7 +22,7 @@ SD card: the Palm has a virtual 64 MB SD card (card.img).
   the card-contents folder. Copy from there (don't edit it).
 
 Your Palm is saved to session.img on exit, and autosaved every few minutes
-while you use it. After 15 minutes without input palmkobo saves and returns
+while you use it. After 5 minutes without input palmkobo saves and returns
 to the Kobo (tap or press a key when the warning appears to stay). Delete it to start fresh.
 Problems? Look in palmkobo.log in this folder.
 If taps land in the wrong place, run "PalmOS input test" from the menu and
